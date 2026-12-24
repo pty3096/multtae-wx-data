@@ -1,0 +1,43 @@
+# 한국 앞바다 바람 지도 자료 (기상청 API허브 → 이 저장소 main 가지). 원본: claude-skills/fishing-tide-app/server/weather-grid/actions
+name: 한국 앞바다 (기상청)
+on:
+  schedule:
+    - cron: '20 2,5,8,11,14,17,20,23 * * *' # UTC = KST 11·14·17·20·23·02·05·08시 20분 (발표 20분 뒤)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'publish = 올림 · local = 받아 보기만 (시험) · force = 이미 올린 발표여도 다시'
+        type: choice
+        options: [publish, local, force]
+        default: local
+permissions:
+  contents: write
+concurrency:
+  group: kma
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: data
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 자료 공장
+        env:
+          KMA_APIHUB_KEY: ${{ secrets.KMA_APIHUB_KEY }}
+          WX_GIT_DIR: ${{ github.workspace }}/data
+          WX_OUT_DIR: ${{ github.workspace }}/out
+          WX_STATE_FROM: ${{ github.workspace }}/data/wx/v1/state.json
+          MODE: ${{ inputs.mode || 'publish' }}
+        run: |
+          git -C data config user.name 'multtae-wx-bot'
+          git -C data config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          case "$MODE" in local) A=--local ;; force) A=--force ;; *) A= ;; esac
+          node --experimental-strip-types --no-warnings tool/factory.ts $A

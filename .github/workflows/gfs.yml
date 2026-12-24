@@ -1,0 +1,38 @@
+# 전세계 바람 지도 자료 (NOAA GFS → Cloudflare R2). 원본: claude-skills/fishing-tide-app/server/weather-grid/actions
+name: 전세계 (GFS)
+on:
+  schedule:
+    - cron: '40 */2 * * *' # UTC 짝수 시 40분 = KST 홀수 시 40분. 새 주기가 없으면 1분 안에 끝
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'publish = 올림 · local = 받아 보기만 (시험, 24시간치) · force = 이미 올린 주기여도 다시'
+        type: choice
+        options: [publish, local, force]
+        default: local
+permissions:
+  contents: read
+concurrency:
+  group: gfs
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 자료 공장
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          WX_OUT_DIR: ${{ github.workspace }}/out
+          WX_STATE_FROM: https://pub-dea5d78b4b2941b3894652bc2faedab0.r2.dev/gfs/v1/state.json
+          MODE: ${{ inputs.mode || 'publish' }}
+        run: |
+          case "$MODE" in local) A="--local --hours 24" ;; force) A=--force ;; *) A= ;; esac
+          node --experimental-strip-types --no-warnings tool/gfs_factory.ts $A

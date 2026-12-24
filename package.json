@@ -1,0 +1,17 @@
+{
+  "name": "mulddae-watda-weather-grid",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "물때왔다 바람 흐름 지도 자료 공장 (기상청 API허브 단기예보 격자 → 위경도 격자 → GitHub 공개 저장소 또는 Cloudflare R2)",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "probe": "node --experimental-strip-types tool/probe.ts",
+    "check": "node --experimental-strip-types tool/check.ts",
+    "factory": "node --experimental-strip-types tool/factory.ts",
+    "gfs": "node --experimental-strip-types tool/gfs_factory.ts"
+  }
+}
