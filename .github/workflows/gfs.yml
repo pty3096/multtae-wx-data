@@ -1,8 +1,9 @@
 # 전세계 바람 지도 자료 (NOAA GFS → Cloudflare R2). 원본: claude-skills/fishing-tide-app/server/weather-grid/actions
 name: 전세계 (GFS)
 on:
-  schedule:
-    - cron: '40 */2 * * *' # UTC 짝수 시 40분 = KST 홀수 시 40분. 새 주기가 없으면 1분 안에 끝
+  # 시험(local)이 끝나면 아래 두 줄의 # 을 지워 일정을 켠다 (Mac mini 일정은 그때 끔)
+  # schedule:
+  #   - cron: '40 */2 * * *' # UTC 짝수 시 40분 = KST 홀수 시 40분. 새 주기가 없으면 1분 안에 끝
   workflow_dispatch:
     inputs:
       mode:

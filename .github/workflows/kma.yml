@@ -1,8 +1,9 @@
 # 한국 앞바다 바람 지도 자료 (기상청 API허브 → 이 저장소 main 가지). 원본: claude-skills/fishing-tide-app/server/weather-grid/actions
 name: 한국 앞바다 (기상청)
 on:
-  schedule:
-    - cron: '20 2,5,8,11,14,17,20,23 * * *' # UTC = KST 11·14·17·20·23·02·05·08시 20분 (발표 20분 뒤)
+  # 시험(local)이 끝나면 아래 두 줄의 # 을 지워 일정을 켠다 (Mac mini 일정은 그때 끔)
+  # schedule:
+  #   - cron: '20 2,5,8,11,14,17,20,23 * * *' # UTC = KST 11·14·17·20·23·02·05·08시 20분 (발표 20분 뒤)
   workflow_dispatch:
     inputs:
       mode:
